@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-labelledby="title">
+<title id="title">RepoDoctor ürün akışı illüstrasyonu</title>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#17203d"/><stop offset="1" stop-color="#090c14"/></linearGradient></defs>
+<rect width="1280" height="560" rx="24" fill="url(#bg)"/>
+<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+<rect x="60" y="52" width="40" height="40" rx="12" fill="#6266ee"/><path d="M70 72h20M80 62v20" stroke="white" stroke-width="4"/>
+<text x="116" y="80" fill="#eff2ff" font-size="25" font-weight="650">RepoDoctor</text>
+<text x="60" y="174" fill="#a4acc5" font-size="13" letter-spacing="4">REPOSITORY INTELLIGENCE</text>
+<text x="58" y="250" fill="#f3f5ff" font-size="62" font-weight="650">Koddan önce,</text>
+<text x="58" y="325" fill="#a5a8ff" font-size="62" font-weight="650">netlik.</text>
+<text x="60" y="385" fill="#a4acc5" font-size="18">Bir bağlantı. Anlaşılır bir yol haritası.</text>
+<text x="60" y="480" fill="#9eafff" font-size="14">SwiftUI · Yerel geçmiş · Ücretli API gerekmez</text>
+<rect x="650" y="100" width="565" height="360" rx="18" fill="#141c2e" stroke="#313e5c"/>
+<g font-size="18" fill="#edf1ff"><text x="680" y="160">01   GitHub deposunu keşfet</text><text x="680" y="240">02   Kanıtları ve paketleri incele</text><text x="680" y="320">03   Kurulum adımlarını takip et</text><text x="680" y="400">04   Hata çıktısıyla çözüm bul</text></g>
+<g font-size="13" fill="#8797b5"><text x="720" y="186">README · Manifest · Dosya ağacı</text><text x="720" y="266">Release varlıkları · Platform sinyalleri</text><text x="720" y="346">Numaralı adımlar · Kopyalanabilir komutlar</text><text x="720" y="426">Yerel hata kütüphanesi · Aynı sayfada yardım</text></g>
+<text x="650" y="495" fill="#687b9b" font-size="11" letter-spacing="2">ÜRÜN AKIŞI İLLÜSTRASYONU</text>
+</g></svg>
