@@ -1,6 +1,9 @@
 name: Release macOS
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -15,17 +18,25 @@ jobs:
         run: SDK_PATH="$(xcrun --sdk macosx --show-sdk-path)" ./build-app.sh
       - name: Archive app
         run: ditto -c -k --sequesterRsrc --keepParent RepoDoctor.app RepoDoctor-macOS-arm64.zip
+      - name: Create drag-to-install DMG
+        run: |
+          mkdir -p dmg-root
+          cp -R RepoDoctor.app dmg-root/RepoDoctor.app
+          ln -s /Applications dmg-root/Applications
+          hdiutil create -volname "RepoDoctor ${GITHUB_REF_NAME}" -srcfolder dmg-root -ov -format UDZO RepoDoctor-macOS-arm64.dmg
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: RepoDoctor-macOS-arm64.zip
+          files: |
+            RepoDoctor-macOS-arm64.zip
+            RepoDoctor-macOS-arm64.dmg
           body: |
             ## RepoDoctor ${{ github.ref_name }}
 
             Native macOS SwiftUI release for Apple Silicon.
 
             - macOS Apple Silicon: supported (`arm64`)
-            - Windows: not supported yet
-            - Linux: not supported yet
+            - Windows: cross-platform CLI (`repodoctor.exe`)
+            - Linux: cross-platform CLI (`repodoctor`, DEB and TAR.GZ)
             - Repository code is analyzed as data and is never executed.
