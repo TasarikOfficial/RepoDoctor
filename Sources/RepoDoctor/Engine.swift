@@ -7,7 +7,7 @@ enum RepoDoctorError: LocalizedError { case invalidURL, notFound, rateLimited, n
 struct GitHubAPI {
     let session: URLSession = { let c = URLSessionConfiguration.ephemeral; c.timeoutIntervalForRequest = 20; c.requestCachePolicy = .returnCacheDataElseLoad; return URLSession(configuration: c) }()
     func get<T: Decodable>(_ path: String, as type: T.Type) async throws -> T {
-        var request = URLRequest(url: URL(string: "https://api.github.com\(path)")!); request.setValue("RepoDoctor/1.0", forHTTPHeaderField: "User-Agent"); request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        var request = URLRequest(url: URL(string: "https://api.github.com\(path)")!); request.setValue("RepoDoctor/\(RepoDoctorMetadata.version)", forHTTPHeaderField: "User-Agent"); request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         do { let (data, response) = try await session.data(for: request); guard let http = response as? HTTPURLResponse else { throw RepoDoctorError.network("Geçersiz yanıt") }; if http.statusCode == 403 { throw RepoDoctorError.rateLimited }; guard http.statusCode == 200 else { throw RepoDoctorError.notFound }; return try JSONDecoder.repoDoctor.decode(T.self, from: data) } catch let error as RepoDoctorError { throw error } catch { throw RepoDoctorError.network(error.localizedDescription) }
     }
 }
