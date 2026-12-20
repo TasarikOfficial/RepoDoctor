@@ -58,6 +58,10 @@ enum Detector {
     static func installSteps(files: [RepoFile], repo: Repository, readme: String?) -> [InstallStep] {
         let p = Set(files.map { $0.path.lowercased() })
         var steps = [InstallStep(title: "Depoyu indir", explanation: "Projeyi seçtiğiniz klasöre klonlayın.", command: "git clone \(repo.htmlURL.absoluteString)", expected: "Proje klasörü oluşturulur.", warning: nil)]
+        steps.append(.init(title: "Proje klasörüne geç", explanation: "Sonraki komutları indirilen proje klasöründe çalıştırın.", command: "cd ./\(repo.name)", expected: "Terminal proje klasörüne geçer.", warning: nil))
+        if p.contains("package.swift") {
+            steps.append(.init(title: "Swift paketini derle", explanation: "Package.swift bulundu. Çalıştırılabilir ürün adını README ile doğrulayın.", command: "swift build -c release", expected: "Swift paketi derlenir.", warning: "Swift toolchain ve projenin desteklediği işletim sistemi gerekir."))
+        }
         if p.contains("package-lock.json") {
             steps.append(.init(title: "Node bağımlılıklarını yükle", explanation: "package-lock.json bulunduğu için kilitli sürümleri kullanın.", command: "npm ci", expected: "Bağımlılıklar yüklenir.", warning: "Node.js sürümünü README ile karşılaştırın."))
         } else if p.contains("package.json") {
