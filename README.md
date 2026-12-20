@@ -2,6 +2,8 @@
 
 🌐 Product page: [tasarikofficial.github.io/RepoDoctor](https://tasarikofficial.github.io/RepoDoctor/)
 
+**Latest release: 1.2.0** · [Download releases](https://github.com/TasarikOfficial/RepoDoctor/releases/latest)
+
 RepoDoctor, public GitHub depolarını kaynak kodu çalıştırmadan inceleyen native bir macOS uygulamasıdır. Türkçe odaklı arayüzü; proje teknolojilerini, manifestleri, README kurulum ipuçlarını, release dosyalarını, platform kanıtlarını, sistem araçlarını, statik güvenlik bulgularını ve terminal hatalarını anlaşılır hale getirir.
 
 ## Özellikler
@@ -18,10 +20,10 @@ RepoDoctor, public GitHub depolarını kaynak kodu çalıştırmadan inceleyen n
 
 | Platform | Durum | Dağıtım |
 | --- | --- | --- |
-| macOS Apple Silicon | Destekleniyor | `RepoDoctor.app` / arm64 |
+| macOS Apple Silicon | Destekleniyor | `RepoDoctor.app` / `.dmg` / `.zip` / arm64 |
 | macOS Intel | Kaynaktan derlenebilir | Swift toolchain ile |
 | Windows | CLI destekleniyor | `repodoctor.exe` GitHub Actions artifact’i |
-| Linux | CLI destekleniyor | `repodoctor` x64 tarball artifact’i |
+| Linux | CLI destekleniyor | x64 `.deb` / `.tar.gz` |
 
 Windows ve Linux’ta native macOS arayüzü yerine güvenli cross-platform CLI sunulur. CLI, public GitHub metadata’sını okur ve JSON raporu üretir; repository kodunu çalıştırmaz.
 
@@ -39,7 +41,7 @@ Windows ve Linux’ta native macOS arayüzü yerine güvenli cross-platform CLI 
 open RepoDoctor.app
 ```
 
-GitHub Actions workflow’u macOS runner üzerinde Apple Silicon artifact üretir.
+GitHub Actions, etiketlenen her sürüm için macOS Apple Silicon `.dmg` ve `.zip`, Windows `.exe`/`.zip`, Linux `.deb`/`.tar.gz` paketleri üretir.
 
 Xcode projesi yerine Swift Package kullanılır. `RepoDoctor.app`, build scriptinin bulunduğu kökte üretilir. GitHub'dan alınan içerik yalnızca veri olarak ayrıştırılır; hiçbir depo kodu veya kurulum scripti çalıştırılmaz.
 
