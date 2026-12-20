@@ -18,9 +18,33 @@ struct AnalysisInputCard: View {
 }
 
 struct ReportView: View { let analysis: Analysis
-    var body: some View { VStack(alignment: .leading, spacing: 18) { HStack { Stat(title: "Yıldız", value: analysis.repository.stars.formatted(), icon: "star.fill", color: .orange); Stat(title: "Dosya", value: analysis.files.filter { $0.type == "file" }.count.formatted(), icon: "doc", color: .blue); Stat(title: "Release", value: analysis.releases.count.formatted(), icon: "shippingbox", color: .green); Stat(title: "Bulgu", value: analysis.findings.count.formatted(), icon: "shield", color: analysis.findings.isEmpty ? Color.green : Color.yellow) }; VStack(alignment: .leading, spacing: 8) { Text("Proje özeti").font(.title3.bold()); Text(analysisSummary).fixedSize(horizontal: false, vertical: true) }.cardStyle(); HStack(alignment: .top, spacing: 14) { VStack(alignment: .leading) { Text("Gereksinimler").font(.headline); ForEach(analysis.requirements, id: \.self) { Label($0, systemImage: "checkmark.circle").foregroundStyle(.secondary) } }.cardStyle(); VStack(alignment: .leading) { Text("Platform uyumluluğu").font(.headline); ForEach(analysis.platforms.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in HStack { Text(key); Spacer(); Text(value).font(.caption).foregroundStyle(value == "Bilgi yetersiz" ? Color.secondary : Color.green) } } }.cardStyle() }; ReleaseList(releases: analysis.releases) }.frame(maxWidth: .infinity, alignment: .leading) }
+    var body: some View { VStack(alignment: .leading, spacing: 18) { HStack { Stat(title: "Yıldız", value: analysis.repository.stars.formatted(), icon: "star.fill", color: .orange); Stat(title: "Dosya", value: analysis.files.filter { $0.type == "file" }.count.formatted(), icon: "doc", color: .blue); Stat(title: "Release", value: analysis.releases.count.formatted(), icon: "shippingbox", color: .green); Stat(title: "Bulgu", value: analysis.findings.count.formatted(), icon: "shield", color: analysis.findings.isEmpty ? Color.green : Color.yellow) }; VStack(alignment: .leading, spacing: 8) { Text("Proje özeti").font(.title3.bold()); Text(analysisSummary).fixedSize(horizontal: false, vertical: true) }.cardStyle(); HStack(alignment: .top, spacing: 14) { VStack(alignment: .leading) { Text("Gereksinimler").font(.headline); ForEach(analysis.requirements, id: \.self) { Label($0, systemImage: "checkmark.circle").foregroundStyle(.secondary) } }.cardStyle(); VStack(alignment: .leading) { Text("Platform uyumluluğu").font(.headline); ForEach(analysis.platforms.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in HStack { Text(key); Spacer(); Text(value).font(.caption).foregroundStyle(value == "Bilgi yetersiz" ? Color.secondary : Color.green) } } }.cardStyle() }; ReleaseList(releases: analysis.releases); if analysis.releases.isEmpty { ReleaseHelpCard(repository: analysis.repository) } }.frame(maxWidth: .infinity, alignment: .leading) }
     private var analysisSummary: String { let tech = analysis.languages.keys.sorted().joined(separator: ", "); let distribution = analysis.releases.flatMap(\.assets).filter { asset in [".dmg", ".pkg", ".app.zip"].contains { asset.name.lowercased().hasSuffix($0) } }; return "Bu depo \(tech.isEmpty ? "belirlenemeyen teknolojiler" : tech) kullanıyor. \(analysis.repository.description ?? "Depo açıklaması bulunmuyor.") \(distribution.isEmpty ? "Hazır macOS dağıtımı için release varlığı ayrıca doğrulanmalı." : "Release bölümünde macOS dağıtımına benzeyen dosyalar bulundu.")" }
 }
+
+struct ReleaseHelpCard: View {
+    let repository: Repository
+    private var releaseCommand: String { "gh release create v1.0.0 RepoDoctor-macOS-arm64.dmg RepoDoctor-macOS-arm64.zip --repo \(repository.fullName) --title \"RepoDoctor v1.0.0\" --generate-notes" }
+    private var tagCommand: String { "git tag v1.0.0 && git push origin v1.0.0" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Release bulunamadı", systemImage: "shippingbox.circle.fill").font(.title3.bold()).foregroundStyle(.orange)
+            Text("Bu depoda henüz GitHub Release görünmüyor. Önce bir tag oluşturun, ardından build dosyalarını release’e yükleyin.").foregroundStyle(.secondary)
+            Text("1. Sürüm etiketi oluştur") .font(.headline)
+            commandRow(tagCommand)
+            Text("2. Dosyaları release’e yükle") .font(.headline)
+            commandRow(releaseCommand)
+            Text("Komutlar çalıştırılmaz; yalnızca yol gösterme amaçlıdır. Dosya adlarını kendi ürettiğiniz paketlerle değiştirin.").font(.caption).foregroundStyle(.secondary)
+        }.cardStyle()
+    }
+
+    private func commandRow(_ command: String) -> some View {
+        HStack(alignment: .top) { Text(command).font(.system(.caption, design: .monospaced)).textSelection(.enabled); Spacer(); CopyButton(text: command) }
+            .padding(10).background(Color.black.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
 struct ReleaseList: View {
     let releases: [Release]
     var body: some View {
