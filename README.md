@@ -2,7 +2,7 @@
 
 🌐 Product page: [tasarikofficial.github.io/RepoDoctor](https://tasarikofficial.github.io/RepoDoctor/)
 
-**Latest release: 1.2.1** · [Download releases](https://github.com/TasarikOfficial/RepoDoctor/releases/latest)
+**Latest release: 1.2.2** · [Download releases](https://github.com/TasarikOfficial/RepoDoctor/releases/latest)
 
 RepoDoctor, public GitHub depolarını kaynak kodu çalıştırmadan inceleyen native bir macOS uygulamasıdır. Türkçe odaklı arayüzü; proje teknolojilerini, manifestleri, README kurulum ipuçlarını, release dosyalarını, platform kanıtlarını, sistem araçlarını, statik güvenlik bulgularını ve terminal hatalarını anlaşılır hale getirir.
 
