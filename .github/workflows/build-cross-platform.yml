@@ -1,0 +1,36 @@
+name: Build Windows and Linux CLI
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: RepoDoctor-linux-x64.tar.gz
+          - os: windows-2025
+            artifact: RepoDoctor-windows-x64.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+      - name: Build CLI
+        run: swift build -c release --product repodoctor
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: tar -czf RepoDoctor-linux-x64.tar.gz -C .build/release repodoctor
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path .build/release/repodoctor.exe -DestinationPath RepoDoctor-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
