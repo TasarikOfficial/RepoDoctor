@@ -3,6 +3,10 @@ import Foundation
 import FoundationNetworking
 #endif
 
+private enum RepoDoctorCLIMetadata {
+    static let version = "1.2.0"
+}
+
 private struct Repository: Decodable {
     let fullName: String
     let description: String?
@@ -53,7 +57,7 @@ private enum CLIError: LocalizedError {
 private struct GitHubClient {
     func get<T: Decodable>(_ path: String, as type: T.Type) async throws -> T {
         var request = URLRequest(url: URL(string: "https://api.github.com\(path)")!)
-        request.setValue("RepoDoctorCLI/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("RepoDoctorCLI/\(RepoDoctorCLIMetadata.version)", forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
@@ -68,6 +72,16 @@ struct RepoDoctorCLI {
     static func main() async {
         do {
             let arguments = Array(CommandLine.arguments.dropFirst())
+            if arguments.isEmpty || arguments.contains("--help") || arguments.contains("-h") {
+                print("RepoDoctor \(RepoDoctorCLIMetadata.version) — safe public GitHub repository analyzer")
+                print("Usage: repodoctor <https://github.com/owner/repository>")
+                print("Options: --help, --version")
+                return
+            }
+            if arguments.contains("--version") || arguments.contains("-v") {
+                print(RepoDoctorCLIMetadata.version)
+                return
+            }
             guard let input = arguments.first, let parts = parse(input) else { throw CLIError.invalidURL }
             let client = GitHubClient()
             let repo: Repository = try await client.get("/repos/\(parts.owner)/\(parts.name)", as: Repository.self)
