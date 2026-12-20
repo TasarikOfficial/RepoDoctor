@@ -1,6 +1,11 @@
 import Foundation
 import SwiftUI
 
+enum RepoDoctorMetadata {
+    static let version = "1.2.0"
+    static let productName = "RepoDoctor"
+}
+
 struct Repository: Codable, Identifiable, Hashable {
     let id: Int
     let fullName: String
