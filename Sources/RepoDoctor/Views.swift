@@ -3,12 +3,68 @@ import AppKit
 
 struct DashboardView: View {
     @EnvironmentObject private var model: AppModel
+
     var body: some View {
-        ScrollView { VStack(alignment: .leading, spacing: 24) {
-            HStack { VStack(alignment: .leading, spacing: 6) { if let current = model.current { Text(current.repository.fullName).font(.system(size: 28, weight: .bold)); Text(LocalizedStringKey("Gerçek depo içeriğine dayalı analiz raporu")).foregroundStyle(.secondary) } else { Text(LocalizedStringKey("Bir depoyu anlayın")).font(.system(size: 28, weight: .bold)); Text(LocalizedStringKey("GitHub bağlantısını yapıştırın; RepoDoctor kurulumu ve uyumluluğu kanıta dayalı olarak incelesin.")).foregroundStyle(.secondary) } }; Spacer(); if let current = model.current { HStack { Button("Markdown") { ReportExporter.saveMarkdown(current) }.buttonStyle(.bordered); Button("PDF") { ReportExporter.savePDF(current) }.buttonStyle(.bordered) } } }
-            if model.current == nil { AnalysisInputCard() } else { ReportView(analysis: model.current!) }
-            if !model.history.isEmpty { VStack(alignment: .leading, spacing: 12) { Text("Son analizler").font(.title3.bold()); ForEach(model.history.prefix(4)) { item in HistoryRow(item: item).onTapGesture { model.select(item) } } } }
-        }.padding(34).frame(maxWidth: 1000, alignment: .leading) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                HStack(spacing: 16) {
+                    Image(systemName: "cross.case.fill")
+                        .font(.system(size: 28)).foregroundStyle(.indigo)
+                        .frame(width: 62, height: 62)
+                        .background(.indigo.opacity(0.10), in: RoundedRectangle(cornerRadius: 18))
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("REPODOCTOR").font(.caption.weight(.semibold)).tracking(3).foregroundStyle(.secondary)
+                        Text(model.current?.repository.fullName ?? "Koddan önce, netlik.")
+                            .font(.system(size: 30, weight: .semibold, design: .rounded))
+                        Text(model.current == nil ? "Bir bağlantı. Kurulumdan güvenliğe, anlaşılır bir yol haritası." : "Depo verilerine dayalı kişisel çalışma alanınız.")
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if let current = model.current {
+                        Menu {
+                            Button("Markdown raporu") { ReportExporter.saveMarkdown(current) }
+                            Button("PDF raporu") { ReportExporter.savePDF(current) }
+                        } label: { Label("Dışa aktar", systemImage: "square.and.arrow.up") }
+                    }
+                }
+                if let analysis = model.current {
+                    ReportView(analysis: analysis)
+                    InstallationPlanView(analysis: analysis)
+                    DisclosureGroup("Güvenlik bulguları") { SecurityView() }.cardStyle()
+                    AnalysisSupportView().id(analysis.id)
+                } else {
+                    AnalysisInputCard()
+                    HStack(spacing: 18) {
+                        benefit("Salt okunur", "Depo kodu çalıştırılmaz", "shield.lefthalf.filled")
+                        benefit("Kanıta dayalı", "README, manifest ve release", "doc.text.magnifyingglass")
+                        benefit("Yerel geçmiş", "Raporlar bu Mac'te saklanır", "internaldrive")
+                    }
+                }
+                if !model.history.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Son çalışma alanları").font(.title3.weight(.semibold))
+                            Spacer()
+                            Text("\(model.history.count) analiz").font(.caption).foregroundStyle(.secondary)
+                        }
+                        ForEach(model.history.prefix(4)) { item in
+                            Button { model.select(item) } label: { HistoryRow(item: item) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .padding(32).frame(maxWidth: 1080).frame(maxWidth: .infinity)
+        }
+        .background(LinearGradient(colors: [Color.indigo.opacity(0.05), Color(nsColor: .windowBackgroundColor)], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private func benefit(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(.indigo).font(.title2)
+            Text(title).font(.headline)
+            Text(subtitle).font(.caption).foregroundStyle(.secondary)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
     }
 }
 
@@ -18,30 +74,89 @@ struct AnalysisInputCard: View {
 }
 
 struct ReportView: View { let analysis: Analysis
-    var body: some View { VStack(alignment: .leading, spacing: 18) { HStack { Stat(title: "Yıldız", value: analysis.repository.stars.formatted(), icon: "star.fill", color: .orange); Stat(title: "Dosya", value: analysis.files.filter { $0.type == "file" }.count.formatted(), icon: "doc", color: .blue); Stat(title: "Release", value: analysis.releases.count.formatted(), icon: "shippingbox", color: .green); Stat(title: "Bulgu", value: analysis.findings.count.formatted(), icon: "shield", color: analysis.findings.isEmpty ? Color.green : Color.yellow) }; VStack(alignment: .leading, spacing: 8) { Text("Proje özeti").font(.title3.bold()); Text(analysisSummary).fixedSize(horizontal: false, vertical: true) }.cardStyle(); HStack(alignment: .top, spacing: 14) { VStack(alignment: .leading) { Text("Gereksinimler").font(.headline); ForEach(analysis.requirements, id: \.self) { Label($0, systemImage: "checkmark.circle").foregroundStyle(.secondary) } }.cardStyle(); VStack(alignment: .leading) { Text("Platform uyumluluğu").font(.headline); ForEach(analysis.platforms.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in HStack { Text(key); Spacer(); Text(value).font(.caption).foregroundStyle(value == "Bilgi yetersiz" ? Color.secondary : Color.green) } } }.cardStyle() }; ReleaseList(releases: analysis.releases); if analysis.releases.isEmpty { ReleaseHelpCard(repository: analysis.repository) } }.frame(maxWidth: .infinity, alignment: .leading) }
+    var body: some View { VStack(alignment: .leading, spacing: 18) { HStack { Stat(title: "Yıldız", value: analysis.repository.stars.formatted(), icon: "star.fill", color: .orange); Stat(title: "Dosya", value: analysis.files.filter { $0.type == "file" }.count.formatted(), icon: "doc", color: .blue); Stat(title: "Release", value: analysis.releases.count.formatted(), icon: "shippingbox", color: .green); Stat(title: "Bulgu", value: analysis.findings.count.formatted(), icon: "shield", color: analysis.findings.isEmpty ? Color.green : Color.yellow) }; VStack(alignment: .leading, spacing: 8) { Text("Proje özeti").font(.title3.bold()); Text(analysisSummary).fixedSize(horizontal: false, vertical: true) }.cardStyle(); HStack(alignment: .top, spacing: 14) { VStack(alignment: .leading) { Text("Gereksinimler").font(.headline); ForEach(analysis.requirements, id: \.self) { Label($0, systemImage: "checkmark.circle").foregroundStyle(.secondary) } }.cardStyle(); VStack(alignment: .leading) { Text("Platform uyumluluğu").font(.headline); ForEach(analysis.platforms.sorted(by: { $0.key < $1.key }), id: \.key) { key, value in HStack { Text(key); Spacer(); Text(value).font(.caption).foregroundStyle(value == "Bilgi yetersiz" ? Color.secondary : Color.green) } } }.cardStyle() }; ReleaseList(releases: analysis.releases); if !analysis.releases.flatMap(\.assets).contains(where: { $0.isInstallable }) { ReleaseHelpCard(repository: analysis.repository) } }.frame(maxWidth: .infinity, alignment: .leading) }
     private var analysisSummary: String { let tech = analysis.languages.keys.sorted().joined(separator: ", "); let distribution = analysis.releases.flatMap(\.assets).filter { asset in [".dmg", ".pkg", ".app.zip"].contains { asset.name.lowercased().hasSuffix($0) } }; return "Bu depo \(tech.isEmpty ? "belirlenemeyen teknolojiler" : tech) kullanıyor. \(analysis.repository.description ?? "Depo açıklaması bulunmuyor.") \(distribution.isEmpty ? "Hazır macOS dağıtımı için release varlığı ayrıca doğrulanmalı." : "Release bölümünde macOS dağıtımına benzeyen dosyalar bulundu.")" }
 }
 
 struct ReleaseHelpCard: View {
     let repository: Repository
-    private var releaseCommand: String { "gh release create v1.0.0 RepoDoctor-macOS-arm64.dmg RepoDoctor-macOS-arm64.zip --repo \(repository.fullName) --title \"RepoDoctor v1.0.0\" --generate-notes" }
-    private var tagCommand: String { "git tag v1.0.0 && git push origin v1.0.0" }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("Release bulunamadı", systemImage: "shippingbox.circle.fill").font(.title3.bold()).foregroundStyle(.orange)
-            Text("Bu depoda henüz GitHub Release görünmüyor. Önce bir tag oluşturun, ardından build dosyalarını release’e yükleyin.").foregroundStyle(.secondary)
-            Text("1. Sürüm etiketi oluştur") .font(.headline)
-            commandRow(tagCommand)
-            Text("2. Dosyaları release’e yükle") .font(.headline)
-            commandRow(releaseCommand)
-            Text("Komutlar çalıştırılmaz; yalnızca yol gösterme amaçlıdır. Dosya adlarını kendi ürettiğiniz paketlerle değiştirin.").font(.caption).foregroundStyle(.secondary)
+        Label("Hazır paket bulunamadı. Aşağıdaki kaynak kurulum adımlarını izleyin; çalıştırma komutunu projenin README dosyasından doğrulayın.", systemImage: "shippingbox")
+            .font(.callout).foregroundStyle(.secondary).cardStyle()
+    }
+}
+
+struct InstallationPlanView: View {
+    let analysis: Analysis
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                Label("Kurulum yol haritası", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                    .font(.title3.weight(.semibold))
+                Spacer()
+                Link("README ↗", destination: analysis.repository.htmlURL)
+            }
+            Text("Komutları proje klasöründe sırayla uygulayın. Bağımlılık kurulumu ve derleme, projenin kendi scriptlerini çalıştırabilir.")
+                .font(.caption).foregroundStyle(.secondary)
+            ForEach(Array(analysis.steps.enumerated()), id: \.element.id) { index, step in
+                HStack(alignment: .top, spacing: 16) {
+                    Text(String(index + 1)).font(.callout.bold()).foregroundStyle(.indigo)
+                        .frame(width: 30, height: 30).background(.indigo.opacity(0.10), in: Circle())
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(step.title).font(.headline)
+                        Text(step.explanation).font(.callout).foregroundStyle(.secondary)
+                        if let command = step.command {
+                            HStack(alignment: .top) {
+                                Text(command).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                                Spacer()
+                                CopyButton(text: command)
+                            }.padding(12).background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                        if let warning = step.warning {
+                            Label(warning, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if index < analysis.steps.count - 1 { Divider() }
+            }
         }.cardStyle()
     }
+}
 
-    private func commandRow(_ command: String) -> some View {
-        HStack(alignment: .top) { Text(command).font(.system(.caption, design: .monospaced)).textSelection(.enabled); Spacer(); CopyButton(text: command) }
-            .padding(10).background(Color.black.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
+struct AnalysisSupportView: View {
+    @State private var input = ""
+    @State private var diagnosis: ErrorDiagnosis?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Birlikte çözelim", systemImage: "bubble.left.and.text.bubble.right")
+                .font(.title3.weight(.semibold))
+            Text("Kurulumda hata mı aldınız? Komutu ve hata çıktısını buraya yapıştırın.")
+                .foregroundStyle(.secondary)
+            Text("Yerel hata kütüphanesi kullanılır. Şifre veya token paylaşmayın.")
+                .font(.caption).foregroundStyle(.secondary)
+            TextEditor(text: $input).font(.system(.callout, design: .monospaced))
+                .frame(height: 110).padding(8)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary.opacity(0.2)))
+            Button("Çözümü göster") { diagnosis = ErrorLibrary.diagnose(input) }
+                .buttonStyle(.borderedProminent)
+                .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            if let diagnosis {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(diagnosis.category, systemImage: "stethoscope").font(.headline)
+                    Text(diagnosis.explanation)
+                    Text(diagnosis.action).foregroundStyle(.secondary)
+                    if let command = diagnosis.command {
+                        HStack {
+                            Text(command).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                            Spacer()
+                            CopyButton(text: command)
+                        }.padding(12).background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    Text("Eşleşme güveni: \(diagnosis.confidence)").font(.caption).foregroundStyle(.secondary)
+                }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.indigo.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+            }
+        }.cardStyle()
     }
 }
 
@@ -59,7 +174,7 @@ struct ReleaseList: View {
                             Button("GitHub'da aç") { NSWorkspace.shared.open(release.htmlURL) }.buttonStyle(.link)
                         }
                         ForEach(release.assets.filter { asset in
-                            [".dmg", ".pkg", ".zip", ".exe", ".msi", ".appimage", ".deb"].contains { asset.name.lowercased().hasSuffix($0) }
+                            asset.isInstallable
                         }.prefix(5), id: \.self) { asset in
                             Link(destination: asset.browserDownloadURL) {
                                 Label("\(asset.name) • \(ByteCountFormatter.string(fromByteCount: Int64(asset.size), countStyle: .file))", systemImage: "arrow.down.circle")
@@ -111,7 +226,7 @@ enum ErrorLibrary {
             (l.contains("git clone") && (l.contains("could not resolve") || l.contains("repository not found")), .init(category: "Git clone başarısız", explanation: "Repo adresi, ağ bağlantısı veya erişim durumu sorunlu olabilir.", action: "URL'yi, DNS bağlantısını ve deponun public olduğunu kontrol edin.", command: "git ls-remote <url>", confidence: "Orta")),
             (l.contains("docker") && (l.contains("daemon") || l.contains("is the docker daemon running")), .init(category: "Docker daemon kapalı", explanation: "Docker CLI arka plandaki daemon'a ulaşamıyor.", action: "Docker Desktop/daemon durumunu kontrol edin.", command: "docker info", confidence: "Yüksek"))
         ]
-        return entries.first(where: { $0.0 })?.1 ?? .init(category: "Genel hata", explanation: "Bu çıktı tanı kütüphanesindeki kesin kalıplarla eşleşmedi.", action: "Komutun tamamını, işletim sistemi sürümünü ve ilgili manifesti birlikte inceleyin.", command: nil, confidence: "Düşük")
+        return entries.dropFirst().first(where: { $0.0 })?.1 ?? entries.first(where: { $0.0 })?.1 ?? .init(category: "Genel hata", explanation: "Bu çıktı tanı kütüphanesindeki kesin kalıplarla eşleşmedi.", action: "Komutun tamamını, işletim sistemi sürümünü ve ilgili manifesti birlikte inceleyin.", command: nil, confidence: "Düşük")
     }
 }
 
@@ -121,9 +236,6 @@ struct HistoryView: View { @EnvironmentObject private var model: AppModel; var b
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var question = ""
-    @State private var diagnosis: ErrorDiagnosis?
-    @State private var isResearching = false
 
     var body: some View {
         Page(title: "Ayarlar", subtitle: "Kişiselleştirme, kurulum, release ve destek tek yerde") {
@@ -158,15 +270,6 @@ struct SettingsView: View {
                 }
             }.cardStyle()
 
-            VStack(alignment: .leading, spacing: 12) {
-                Label("Bir sorun mu var?", systemImage: "questionmark.bubble.fill").font(.title3.bold())
-                Text("Zsh veya terminal hatası aldıysanız, hata metninin tamamını kopyalayıp buraya yapıştırın. RepoDoctor inceleyip size ne yapacağınızı anlatır.").font(.subheadline).foregroundStyle(.secondary)
-                TextEditor(text: $question).font(.system(.body, design: .monospaced)).frame(minHeight: 120).padding(8).overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary.opacity(0.25)))
-                Button { researchQuestion() } label: { Label(isResearching ? "İnceleniyor..." : "İncele ve çözümü göster", systemImage: isResearching ? "ellipsis.circle" : "wand.and.stars") }.buttonStyle(.borderedProminent).disabled(isResearching || question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if isResearching { HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Hata metnini okuyorum ve olası çözümü araştırıyorum...").foregroundStyle(.secondary) }.padding(12).background(.indigo.opacity(0.08), in: RoundedRectangle(cornerRadius: 10)) }
-                if let diagnosis { VStack(alignment: .leading, spacing: 8) { Label("RepoDoctor", systemImage: "sparkles").font(.headline).foregroundStyle(.indigo); Text(diagnosis.category == "Zsh hatası" ? "Zsh hatasını anladım. Hata metninin tamamını kopyalayıp buraya göndermeniz çok iyi oldu; şimdi uygulanabilir çözümü aşağıya yazıyorum." : "Hatanızı inceledim; olası nedeni ve çözüm adımlarını aşağıya yazıyorum."); Text(diagnosis.explanation); Text(String("Ne yapmalısınız: " + diagnosis.action)).foregroundStyle(.secondary); if let command = diagnosis.command { HStack { Text(command).font(.system(.body, design: .monospaced)); Spacer(); CopyButton(text: command) }.padding(10).background(.black.opacity(0.15), in: RoundedRectangle(cornerRadius: 8)) }; Text(String("Güven düzeyi: " + diagnosis.confidence)).font(.caption).foregroundStyle(.secondary) }.padding(14).background(.green.opacity(0.08), in: RoundedRectangle(cornerRadius: 10)) }
-            }.cardStyle()
-
             VStack(alignment: .leading, spacing: 8) {
                 Label("Uygulama", systemImage: "info.circle").font(.title3.bold())
                 Text("\(RepoDoctorMetadata.productName) \(RepoDoctorMetadata.version) • SwiftUI native macOS • Apple Silicon").foregroundStyle(.secondary)
@@ -174,18 +277,6 @@ struct SettingsView: View {
             }.cardStyle()
         }
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Kapat") { dismiss() } } }
-    }
-
-    private func researchQuestion() {
-        let input = question
-        diagnosis = nil
-        isResearching = true
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 650_000_000)
-            guard !Task.isCancelled else { return }
-            diagnosis = ErrorLibrary.diagnose(input)
-            isResearching = false
-        }
     }
 
     private func chooseFolder() {
