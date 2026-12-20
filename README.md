@@ -50,3 +50,4 @@ Uygulama private repo desteği veya dış AI servisi kullanmaz. Sistem tanılama
 ## Lisans
 
 MIT lisansı için [LICENSE](LICENSE) dosyasına bakın.
+(İlk Sürümüdür. Hatalar Olabilir, geri bildirim vermek için bu mail mesaj atın : omercanakkaleli@gmail.com
