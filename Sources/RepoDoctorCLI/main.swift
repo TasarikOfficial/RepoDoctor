@@ -4,7 +4,7 @@ import FoundationNetworking
 #endif
 
 private enum RepoDoctorCLIMetadata {
-    static let version = "1.2.1"
+    static let version = "1.2.2"
 }
 
 private struct Repository: Decodable {
