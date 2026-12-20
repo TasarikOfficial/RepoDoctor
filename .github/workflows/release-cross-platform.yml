@@ -17,7 +17,7 @@ jobs:
           - os: ubuntu-24.04
             kind: linux
             artifact: RepoDoctor-linux-x64.tar.gz
-          - os: windows-2025
+          - os: windows-2022
             kind: windows
             artifact: RepoDoctor-windows-x64.zip
     runs-on: ${{ matrix.os }}
