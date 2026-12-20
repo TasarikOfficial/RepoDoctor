@@ -20,10 +20,10 @@ RepoDoctor, public GitHub depolarını kaynak kodu çalıştırmadan inceleyen n
 | --- | --- | --- |
 | macOS Apple Silicon | Destekleniyor | `RepoDoctor.app` / arm64 |
 | macOS Intel | Kaynaktan derlenebilir | Swift toolchain ile |
-| Windows | Henüz desteklenmiyor | SwiftUI native macOS arayüzü kullanır |
-| Linux | Henüz desteklenmiyor | SwiftUI native macOS arayüzü kullanır |
+| Windows | CLI destekleniyor | `repodoctor.exe` GitHub Actions artifact’i |
+| Linux | CLI destekleniyor | `repodoctor` x64 tarball artifact’i |
 
-Windows ve Linux için sahte veya uyumsuz binary yayınlamıyoruz. Çapraz platform sürüm için ayrı bir UI katmanı gerekir.
+Windows ve Linux’ta native macOS arayüzü yerine güvenli cross-platform CLI sunulur. CLI, public GitHub metadata’sını okur ve JSON raporu üretir; repository kodunu çalıştırmaz.
 
 ## Gereksinimler
 
@@ -50,4 +50,3 @@ Uygulama private repo desteği veya dış AI servisi kullanmaz. Sistem tanılama
 ## Lisans
 
 MIT lisansı için [LICENSE](LICENSE) dosyasına bakın.
-(İlk Sürümüdür. Hatalar Olabilir, geri bildirim vermek için bu mail mesaj atın : omercanakkaleli@gmail.com
