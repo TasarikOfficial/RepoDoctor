@@ -31,15 +31,23 @@ jobs:
         run: swift build -c release --product repodoctor
       - name: Package Linux
         if: matrix.kind == 'linux'
-        run: tar -czf RepoDoctor-linux-x64.tar.gz -C .build/release repodoctor
+        run: |
+          cp .build/release/repodoctor RepoDoctor-linux-x64
+          tar -czf RepoDoctor-linux-x64.tar.gz RepoDoctor-linux-x64
+          mkdir -p package/DEBIAN package/usr/bin
+          cp .build/release/repodoctor package/usr/bin/repodoctor
+          printf 'Package: repodoctor\nVersion: 1.1.3\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: RepoDoctor\nDescription: Safe public GitHub repository analyzer CLI\n' > package/DEBIAN/control
+          dpkg-deb --build package RepoDoctor-linux-x64.deb
       - name: Package Windows
         if: matrix.kind == 'windows'
         shell: pwsh
-        run: Compress-Archive -Path .build/release/repodoctor.exe -DestinationPath RepoDoctor-windows-x64.zip
+        run: |
+          Copy-Item .build/release/repodoctor.exe RepoDoctor-windows-x64.exe
+          Compress-Archive -Path .build/release/repodoctor.exe -DestinationPath RepoDoctor-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact }}
+          path: RepoDoctor-*
 
   publish:
     needs: build
