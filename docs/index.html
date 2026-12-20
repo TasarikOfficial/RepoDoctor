@@ -17,7 +17,7 @@
   <div class="ambient-orb orb-one" aria-hidden="true"></div><div class="ambient-orb orb-two" aria-hidden="true"></div>
   <header class="nav shell">
     <a class="brand" href="#top"><img src="assets/repodoctor-icon.svg" alt="RepoDoctor icon"><span>RepoDoctor</span></a>
-    <nav><a href="#features">Özellikler</a><a href="#downloads">İndir</a><a href="#security">Güvenlik</a><a href="https://github.com/TasarikOfficial/RepoDoctor">GitHub</a></nav>
+    <nav><a href="#story">Hikâye</a><a href="#features">Özellikler</a><a href="#downloads">İndir</a><a href="https://github.com/TasarikOfficial/RepoDoctor">GitHub</a></nav>
   </header>
 
   <main id="top">
@@ -26,7 +26,7 @@
         <p class="eyebrow">NATIVE REPOSITORY INTELLIGENCE</p>
         <h1>GitHub depolarını<br><span>güvenle anlayın.</span></h1>
         <p class="lead">RepoDoctor, public GitHub depolarını kaynak kod çalıştırmadan inceler; kurulum, release, platform uyumluluğu ve güvenlik sinyallerini tek bir premium macOS deneyiminde toplar.</p>
-        <div class="actions"><a class="button primary" href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-macOS-arm64.zip">macOS için indir <span>↗</span></a><a class="button secondary" href="https://github.com/TasarikOfficial/RepoDoctor">Kaynak kodu gör</a></div>
+        <div class="actions"><a class="button primary" href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-macOS-arm64.zip">macOS için indir <span>↗</span></a><a class="button secondary" href="#story">Hikâyeyi keşfet ↓</a></div>
         <p class="meta">v1.1.3 · macOS native · Windows/Linux CLI · MIT License</p>
       </div>
       <div class="hero-art" aria-label="RepoDoctor uygulama önizlemesi">
@@ -100,6 +100,7 @@
         const [title, description, file, log, result, meta] = storyScenes[scene];
         storyTitle.innerHTML = title; storyDescription.textContent = description;
         storyFile.textContent = file; storyLog.textContent = log; storyResult.textContent = result; storyResultMeta.textContent = meta;
+        story.querySelector('.story-copy').classList.remove('scene-change'); void story.querySelector('.story-copy').offsetWidth; story.querySelector('.story-copy').classList.add('scene-change');
         storyCounter.textContent = `0${scene + 1}`;
         storySteps.forEach((step, index) => step.classList.toggle('active', index === scene));
       }
