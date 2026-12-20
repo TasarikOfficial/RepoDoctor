@@ -22,6 +22,12 @@ struct Repository: Codable, Identifiable, Hashable {
 
 struct RepoFile: Codable, Hashable { let path: String; let type: String; let size: Int?; let downloadURL: URL? }
 struct ReleaseAsset: Codable, Hashable { let name: String; let browserDownloadURL: URL; let size: Int }
+extension ReleaseAsset {
+    var isInstallable: Bool {
+        [".dmg", ".pkg", ".zip", ".exe", ".msi", ".appimage", ".deb", ".rpm", ".tar.gz", ".tgz"]
+            .contains { name.lowercased().hasSuffix($0) }
+    }
+}
 struct Release: Codable, Identifiable, Hashable { let id: Int; let tagName: String; let name: String?; let htmlURL: URL; let assets: [ReleaseAsset]; let prerelease: Bool }
 struct ToolDiagnostic: Identifiable, Hashable { let id = UUID(); let name: String; let command: String; let version: String?; let path: String?; let installed: Bool; let detail: String }
 struct DiskInfo: Identifiable, Hashable { let id: URL; let name: String; let mountPoint: URL; let freeSpace: Int64?; let totalSpace: Int64?; let fileSystem: String; let writable: Bool; var freeDescription: String { guard let freeSpace else { return "Bilinmiyor" }; return ByteCountFormatter.string(fromByteCount: freeSpace, countStyle: .file) } }
