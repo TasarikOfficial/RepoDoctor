@@ -14,9 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
-            kind: mac
-            artifact: RepoDoctor-macOS-arm64.zip
           - os: ubuntu-24.04
             kind: linux
             artifact: RepoDoctor-linux-x64.tar.gz
@@ -29,16 +26,9 @@ jobs:
       - uses: SwiftyLab/setup-swift@latest
         if: matrix.kind != 'mac'
         with:
-          swift-version: "6.0"
-      - name: Build macOS app
-        if: matrix.kind == 'mac'
-        run: SDK_PATH="$(xcrun --sdk macosx --show-sdk-path)" ./build-app.sh
+          swift-version: "6.2.3"
       - name: Build CLI
-        if: matrix.kind != 'mac'
         run: swift build -c release --product repodoctor
-      - name: Package macOS
-        if: matrix.kind == 'mac'
-        run: ditto -c -k --sequesterRsrc --keepParent RepoDoctor.app RepoDoctor-macOS-arm64.zip
       - name: Package Linux
         if: matrix.kind == 'linux'
         run: tar -czf RepoDoctor-linux-x64.tar.gz -C .build/release repodoctor
@@ -66,7 +56,6 @@ jobs:
           body: |
             ## RepoDoctor ${{ github.ref_name }}
 
-            - macOS: native SwiftUI app for Apple Silicon
             - Windows: cross-platform `repodoctor` CLI
             - Linux: cross-platform `repodoctor` CLI
             - Repository source and install scripts are never executed.
