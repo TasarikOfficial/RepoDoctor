@@ -34,6 +34,23 @@
       </div>
     </section>
 
+    <section class="story-scroll" id="story" aria-label="RepoDoctor analiz akışı">
+      <div class="story-stage">
+        <div class="story-grid" aria-hidden="true"></div>
+        <div class="story-copy">
+          <p class="eyebrow">REPO ANALYSIS, STEP BY STEP</p>
+          <h2 id="story-title">Önce<br><em>anlarız.</em></h2>
+          <p id="story-description">RepoDoctor, yabancı bir depoyu çalıştırmadan önce sakin bir haritaya dönüştürür.</p>
+          <div class="story-stepper"><span class="active">01 / KEŞFET</span><span>02 / KANITLA</span><span>03 / KARAR VER</span></div>
+        </div>
+        <div class="story-console" aria-label="Canlı analiz önizlemesi">
+          <div class="console-top"><span><i></i><i></i><i></i></span><b id="story-file">repository.map</b><small>READ ONLY</small></div>
+          <div class="console-body"><div class="console-line"><span>01</span><code><b>repo</b> = <em>"swiftlang/swift"</em></code></div><div class="console-line"><span>02</span><code><b>source</b> = <em>"public metadata"</em></code></div><div class="console-line"><span>03</span><code><b>execute</b> = <strong>false</strong></code></div><div class="console-line muted"><span>04</span><code id="story-log">collecting README, manifests…</code></div><div class="console-result"><span class="result-dot"></span><b id="story-result">Safe inspection path</b><small id="story-result-meta">no source execution</small></div></div>
+        </div>
+        <div class="story-counter"><b id="story-counter">01</b><span>/ 03</span></div>
+      </div>
+    </section>
+
     <section id="features" class="section shell"><p class="eyebrow">ONE CALM WORKSPACE</p><h2>Repo hakkında gereken<br>her şey, tek bakışta.</h2><div class="grid"><article><span class="icon">⌕</span><h3>Kanıta dayalı analiz</h3><p>README, manifest, dosya ağacı, diller ve release’lerden ölçülebilir proje sinyalleri çıkarır.</p></article><article><span class="icon">◈</span><h3>Kurulum rehberi</h3><p>Projenin kendi dosyalarına dayanarak hangi araçlara ve adımlara ihtiyaç olduğunu açıklar.</p></article><article><span class="icon">✓</span><h3>Güvenli varsayılanlar</h3><p>Kaynak kodu veya install scriptlerini çalıştırmaz. İnceleme salt-okunur veri akışıyla yapılır.</p></article></div></section>
 
     <section id="downloads" class="downloads shell"><p class="eyebrow">CHOOSE YOUR PLATFORM</p><h2>İhtiyacınız olan<br>paketi indirin.</h2><div class="download-grid"><article class="download-card featured"><div class="platform-top"><span class="platform-icon">●</span><span class="platform-label">macOS</span><span class="tag">Native UI</span></div><h3>RepoDoctor for Mac</h3><p>Apple Silicon için premium SwiftUI uygulaması. DMG ile yükleyin veya ZIP’i açın.</p><div class="download-links"><a class="button primary" href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-macOS-arm64.dmg">DMG indir</a><a href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-macOS-arm64.zip">ZIP indir</a></div></article><article class="download-card"><div class="platform-top"><span class="platform-icon windows">■</span><span class="platform-label">Windows</span><span class="tag">CLI</span></div><h3>RepoDoctor CLI</h3><p>Public GitHub depolarını güvenli şekilde analiz eder ve JSON raporu üretir.</p><div class="download-links"><a class="button primary" href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-windows-x64.exe">EXE indir</a><a href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-windows-x64.zip">ZIP indir</a></div></article><article class="download-card"><div class="platform-top"><span class="platform-icon linux">◆</span><span class="platform-label">Linux</span><span class="tag">CLI</span></div><h3>RepoDoctor CLI</h3><p>Debian tabanlı sistemler için paket veya dağıtımdan bağımsız tarball seçin.</p><div class="download-links"><a class="button primary" href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-linux-x64.deb">DEB indir</a><a href="https://github.com/TasarikOfficial/RepoDoctor/releases/latest/download/RepoDoctor-linux-x64.tar.gz">TAR.GZ indir</a></div></article></div></section>
@@ -57,6 +74,39 @@
       document.body.style.setProperty('--scroll-y', `${window.scrollY * 0.08}px`);
     };
     window.addEventListener('scroll', updateScroll, { passive: true }); updateScroll();
+
+    const story = document.querySelector('.story-scroll');
+    const storyTitle = document.querySelector('#story-title');
+    const storyDescription = document.querySelector('#story-description');
+    const storyFile = document.querySelector('#story-file');
+    const storyLog = document.querySelector('#story-log');
+    const storyResult = document.querySelector('#story-result');
+    const storyResultMeta = document.querySelector('#story-result-meta');
+    const storyCounter = document.querySelector('#story-counter');
+    const storySteps = [...document.querySelectorAll('.story-stepper span')];
+    const storyScenes = [
+      ['Önce<br><em>anlarız.</em>', 'RepoDoctor, yabancı bir depoyu çalıştırmadan önce sakin bir haritaya dönüştürür.', 'repository.map', 'collecting README, manifests…', 'Safe inspection path', 'no source execution'],
+      ['Sonra<br><em>kanıtlarız.</em>', 'Dosya ağacı, release’ler ve platform izleri tek bir bağlamda birleşir.', 'evidence.report', 'mapping files, releases, languages…', 'Evidence collected', 'read-only repository signals'],
+      ['En son<br><em>karar veririz.</em>', 'Kurulumdan önce neye güvenebileceğinizi, neyi kontrol etmeniz gerektiğini görün.', 'decision.ready', 'preparing setup and risk notes…', 'Ready to decide', 'clear next steps']
+    ];
+    let activeStory = -1;
+    const renderStory = () => {
+      const rect = story.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, -rect.top / (story.offsetHeight - window.innerHeight)));
+      const scene = Math.min(2, Math.floor(progress * 3));
+      const local = (progress * 3) - scene;
+      if (scene !== activeStory) {
+        activeStory = scene;
+        const [title, description, file, log, result, meta] = storyScenes[scene];
+        storyTitle.innerHTML = title; storyDescription.textContent = description;
+        storyFile.textContent = file; storyLog.textContent = log; storyResult.textContent = result; storyResultMeta.textContent = meta;
+        storyCounter.textContent = `0${scene + 1}`;
+        storySteps.forEach((step, index) => step.classList.toggle('active', index === scene));
+      }
+      story.querySelector('.story-console').style.transform = `translate3d(0, ${Math.sin(local * Math.PI) * -16}px, 0) rotate(${(local - .5) * 1.5}deg)`;
+      story.querySelector('.story-copy').style.transform = `translate3d(0, ${Math.sin(local * Math.PI) * 10}px, 0)`;
+    };
+    window.addEventListener('scroll', renderStory, { passive: true }); window.addEventListener('resize', renderStory); renderStory();
   </script>
 </body>
 </html>
