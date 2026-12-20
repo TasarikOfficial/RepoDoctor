@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 enum RepoDoctorMetadata {
-    static let version = "1.2.1"
+    static let version = "1.2.2"
     static let productName = "RepoDoctor"
 }
 
