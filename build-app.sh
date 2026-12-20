@@ -16,5 +16,7 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp -R Resources/en.lproj "$APP/Contents/Resources/en.lproj"
 xattr -cr "$APP" 2>/dev/null || true
-codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+xattr -cr "$APP" 2>/dev/null || true
+codesign --verify --deep --strict "$APP"
 echo "Built $APP"
