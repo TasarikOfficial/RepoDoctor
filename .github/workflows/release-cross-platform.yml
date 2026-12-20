@@ -36,7 +36,8 @@ jobs:
           tar -czf RepoDoctor-linux-x64.tar.gz RepoDoctor-linux-x64
           mkdir -p package/DEBIAN package/usr/bin
           cp .build/release/repodoctor package/usr/bin/repodoctor
-          printf 'Package: repodoctor\nVersion: 1.1.3\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: RepoDoctor\nDescription: Safe public GitHub repository analyzer CLI\n' > package/DEBIAN/control
+          VERSION="${GITHUB_REF_NAME#v}"
+          printf 'Package: repodoctor\nVersion: %s\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: RepoDoctor\nDescription: Safe public GitHub repository analyzer CLI\n' "$VERSION" > package/DEBIAN/control
           dpkg-deb --build package RepoDoctor-linux-x64.deb
       - name: Package Windows
         if: matrix.kind == 'windows'
