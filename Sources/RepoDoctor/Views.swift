@@ -145,7 +145,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Label("Uygulama", systemImage: "info.circle").font(.title3.bold())
-                Text("RepoDoctor 1.0 • SwiftUI native macOS • Apple Silicon").foregroundStyle(.secondary)
+                Text("\(RepoDoctorMetadata.productName) \(RepoDoctorMetadata.version) • SwiftUI native macOS • Apple Silicon").foregroundStyle(.secondary)
                 Text("Analiz verileri yalnızca bu Mac'te saklanır. Kaynak kod çalıştırılmaz; GitHub içeriği veri olarak okunur.").font(.caption).foregroundStyle(.secondary)
             }.cardStyle()
         }
