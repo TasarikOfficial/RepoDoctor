@@ -13,3 +13,14 @@
 .download-card h3{margin:22px 0 8px;font-size:20px}.download-card p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
 .download-links{display:flex;align-items:center;gap:16px;margin-top:auto;padding-top:24px;font-size:13px}.download-links a:not(.button){color:#aeb8d8}.download-links .button{padding:10px 13px}
 @media(max-width:780px){.downloads{padding:72px 0 10px}.download-grid{grid-template-columns:1fr}.download-card{min-height:210px}}
+
+/* Premium scroll layer */
+body{overflow-x:hidden;background:radial-gradient(circle at 76% 7%,#332a68 0,transparent 30rem),radial-gradient(circle at 8% 52%,#192e48 0,transparent 28rem),var(--bg)}
+.scroll-progress{position:fixed;z-index:20;top:0;left:0;width:100%;height:2px;background:rgba(255,255,255,.08)}.scroll-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#8d8fff,#57d58a);box-shadow:0 0 14px #8d8fff;transition:width .08s linear}
+.ambient-orb{position:fixed;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(70px);opacity:.11;pointer-events:none;transform:translateY(var(--scroll-y,0));transition:transform .15s linear}.orb-one{background:#716dff;right:-180px;top:18%}.orb-two{background:#2be0a4;left:-230px;top:70%}
+.hero{min-height:720px;position:relative}.hero-copy{animation:hero-in .8s cubic-bezier(.2,.8,.2,1) both}.hero-art{animation:hero-art-in 1s .12s cubic-bezier(.2,.8,.2,1) both}.window{transition:transform .5s ease,box-shadow .5s ease}.hero-art:hover .window{transform:rotateY(-3deg) rotateX(1deg) translateY(-8px);box-shadow:0 45px 110px rgba(0,0,0,.5),0 0 100px rgba(116,103,255,.25)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .75s var(--ease,cubic-bezier(.2,.8,.2,1)) var(--reveal-delay),transform .75s var(--ease,cubic-bezier(.2,.8,.2,1)) var(--reveal-delay)}.reveal.is-visible{opacity:1;transform:none}.download-card.reveal{transition-delay:calc(var(--reveal-delay) + 60ms)}
+.section,.downloads,.split{scroll-margin-top:55px}.section h2,.downloads h2{max-width:760px}.grid article,.download-card{position:relative;overflow:hidden}.grid article::after,.download-card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.05),transparent 70%);transform:translateX(-120%);transition:transform .7s ease}.grid article:hover::after,.download-card:hover::after{transform:translateX(120%)}
+.cta{box-shadow:0 25px 80px rgba(0,0,0,.22)}
+@keyframes hero-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}@keyframes hero-art-in{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}.ambient-orb{display:none}}
